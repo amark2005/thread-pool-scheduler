@@ -1,8 +1,8 @@
 CXX=g++
-CXXFLAGS=-std=c++17 -Wall -pthread
+CXXFLAGS=-std=c++17 -Wall -pthread -Iinclude -Ietl
 
 all:
-	g++ src/threadpool.cpp tests/test_scheduler.cpp -o scheduler
+	$(CXX) $(CXXFLAGS) src/threadpool.cpp tests/test_scheduler.cpp -o scheduler
 
 run:
 	./scheduler
