@@ -81,18 +81,18 @@ ThreadPool::ThreadPool(size_t threads)
                     pending_tasks.fetch_sub(1);
                 }
 
-                auto start = etl::chrono::high_resolution_clock::now();
+               // auto start = etl::chrono::high_resolution_clock::now();
 
                 task.func();
 
-                auto end = etl::chrono::high_resolution_clock::now();
+               // auto end = etl::chrono::high_resolution_clock::now();
 
-                auto duration =
-                    etl::chrono::duration_cast<etl::chrono::microseconds>(end - start);
+                //auto duration =
+                 //   etl::chrono::duration_cast<etl::chrono::microseconds>(end - start);
 
                 {
                     ScopedLock lock(print_mutex);
-                    etl::println("Task completed in {} us", duration.count());
+                    //etl::println("Task completed in {} us", duration.count());
                 }
 
                 tasks_completed++;
