@@ -1,19 +1,30 @@
 #ifndef THREADPOOL_H
 #define THREADPOOL_H
 
-#include <vector>
 #include <thread>
-#include <queue>
-#include <mutex>
-#include <condition_variable>
-#include <functional>
-#include <atomic>
+#include <etl/vector.h>
+#include <etl/priority_queue.h>
+#include <etl/mutex.h>
+#include <etl/inplace_function.h>
+#include <etl/atomic.h>
+
+#ifndef THREADPOOL_MAX_THREADS
+#define THREADPOOL_MAX_THREADS 16
+#endif
+
+#ifndef THREADPOOL_MAX_TASKS
+#define THREADPOOL_MAX_TASKS 64
+#endif
+
+#ifndef THREADPOOL_MAX_TASK_SIZE
+#define THREADPOOL_MAX_TASK_SIZE 32
+#endif
 
 struct Task {
 
     int priority;
 
-    std::function<void()> func;
+    etl::inplace_function<void(), THREADPOOL_MAX_TASK_SIZE> func;
 
     bool operator<(const Task &other) const {
 
@@ -29,23 +40,23 @@ public:
 
     ThreadPool(size_t threads);
 
-    void enqueue(std::function<void()> task, int priority = 0);
+    void enqueue(etl::inplace_function<void(), THREADPOOL_MAX_TASK_SIZE> task, int priority = 0);
 
     ~ThreadPool();
 
 private:
 
-    std::vector<std::thread> workers;
+    etl::vector<std::thread, THREADPOOL_MAX_THREADS> workers;
 
-    std::priority_queue<Task> tasks;
+    etl::priority_queue<Task, THREADPOOL_MAX_TASKS> tasks;
 
-    std::mutex queue_mutex;
+    etl::mutex queue_mutex;
 
-    std::condition_variable condition;
+    etl::atomic<bool> stop;
 
-    bool stop;
+    etl::atomic<size_t> pending_tasks;
 
-    std::atomic<int> tasks_completed;
+    etl::atomic<int> tasks_completed;
 
 };
 
